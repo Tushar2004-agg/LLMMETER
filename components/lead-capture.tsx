@@ -106,9 +106,11 @@ export default function LeadCapture({
         </p>
 
         <CardTitle className="text-2xl">
-          You&apos;re saving {`$${monthlySavings.toLocaleString("en-US", {
+          You&apos;re saving{" "}
+          {`$${monthlySavings.toLocaleString("en-US", {
             maximumFractionDigits: 2,
-          })}`} per month!
+          })}`}{" "}
+          per month!
         </CardTitle>
 
         <CardDescription className="text-slate-400">
@@ -125,7 +127,9 @@ export default function LeadCapture({
 
             <Input
               id="lead-email"
+              name="email"
               type="email"
+              autoComplete="email"
               placeholder="you@company.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -139,6 +143,8 @@ export default function LeadCapture({
 
             <Input
               id="lead-company"
+              name="companyName"
+              autoComplete="organization"
               placeholder="Your company"
               value={companyName}
               onChange={(event) =>
@@ -153,6 +159,8 @@ export default function LeadCapture({
 
             <Input
               id="lead-role"
+              name="role"
+              autoComplete="organization-title"
               placeholder="e.g. CTO, Developer, Founder"
               value={role}
               onChange={(event) => setRole(event.target.value)}

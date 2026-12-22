@@ -171,7 +171,7 @@ export default async function PublicReportPage({ params }: Props) {
           )}
         </section>
 
-        <footer className="mt-14 border-t border-slate-800 pt-6 text-sm text-slate-500">
+        <footer className="mt-14 border-t border-slate-800 pt-6 text-sm text-slate-400">
           <p>
             Generated on{" "}
             {new Date(report.created_at).toLocaleDateString("en-US", {

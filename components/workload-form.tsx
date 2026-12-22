@@ -246,9 +246,11 @@ export default function WorkloadForm() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid gap-5 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>AI Provider</Label>
+                <Label htmlFor="provider">AI Provider</Label>
 
                 <select
+                  id="provider"
+                  name="provider"
                   value={provider}
                   onChange={(e) => {
                     const selectedProvider = e.target.value;
@@ -270,9 +272,11 @@ export default function WorkloadForm() {
               </div>
 
               <div className="space-y-2">
-                <Label>Model</Label>
+                <Label htmlFor="modelId">Model</Label>
 
                 <select
+                  id="modelId"
+                  name="modelId"
                   value={modelId}
                   onChange={(e) => {
                     setModelId(e.target.value);
@@ -291,9 +295,11 @@ export default function WorkloadForm() {
               </div>
 
               <div className="space-y-2">
-                <Label>Requests per month</Label>
+                <Label htmlFor="requests">Requests per month</Label>
 
                 <Input
+                  id="requests"
+                  name="requests"
                   type="number"
                   min="1"
                   max="100000000"
@@ -308,9 +314,13 @@ export default function WorkloadForm() {
               </div>
 
               <div className="space-y-2">
-                <Label>Average input tokens per request</Label>
+                <Label htmlFor="inputTokens">
+                  Average input tokens per request
+                </Label>
 
                 <Input
+                  id="inputTokens"
+                  name="inputTokens"
                   type="number"
                   min="1"
                   max="10000000"
@@ -325,9 +335,13 @@ export default function WorkloadForm() {
               </div>
 
               <div className="space-y-2">
-                <Label>Average output tokens per request</Label>
+                <Label htmlFor="outputTokens">
+                  Average output tokens per request
+                </Label>
 
                 <Input
+                  id="outputTokens"
+                  name="outputTokens"
                   type="number"
                   min="0"
                   max="10000000"
@@ -342,9 +356,11 @@ export default function WorkloadForm() {
               </div>
 
               <div className="space-y-2">
-                <Label>Task type</Label>
+                <Label htmlFor="taskType">Task type</Label>
 
                 <select
+                  id="taskType"
+                  name="taskType"
                   value={taskType}
                   onChange={(e) => {
                     setTaskType(e.target.value);
@@ -365,9 +381,11 @@ export default function WorkloadForm() {
               </div>
 
               <div className="space-y-2">
-                <Label>Quality requirement</Label>
+                <Label htmlFor="quality">Quality requirement</Label>
 
                 <select
+                  id="quality"
+                  name="quality"
                   value={quality}
                   onChange={(e) => {
                     setQuality(e.target.value);
@@ -387,9 +405,11 @@ export default function WorkloadForm() {
               </div>
 
               <div className="space-y-2">
-                <Label>Repeated prompt prefix (%)</Label>
+                <Label htmlFor="caching">Repeated prompt prefix (%)</Label>
 
                 <Input
+                  id="caching"
+                  name="caching"
                   type="number"
                   min="0"
                   max="100"
@@ -404,9 +424,11 @@ export default function WorkloadForm() {
               </div>
 
               <div className="space-y-2">
-                <Label>Batch eligible requests (%)</Label>
+                <Label htmlFor="batch">Batch eligible requests (%)</Label>
 
                 <Input
+                  id="batch"
+                  name="batch"
                   type="number"
                   min="0"
                   max="100"

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/card"
 
 import { Button } from "@/components/ui/button"
+import { Label } from "@/components/ui/label"
 import type { OptimizationResult } from "@/lib/pricing/calculate-cost"
 import SavingsChart from "@/components/savings-chart"
 import LeadCapture from "@/components/lead-capture"
@@ -178,13 +179,23 @@ export default function OptimizationResults({
               </p>
 
               <div className="flex flex-col gap-3 sm:flex-row">
-                <input
-                  type="text"
-                  readOnly
-                  value={publicUrl}
-                  aria-label="Public report URL"
-                  className="min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300"
-                />
+                <div className="min-w-0 flex-1">
+                  <Label
+                    htmlFor="public-report-url"
+                    className="sr-only"
+                  >
+                    Public report URL
+                  </Label>
+
+                  <input
+                    id="public-report-url"
+                    name="publicReportUrl"
+                    type="text"
+                    readOnly
+                    value={publicUrl}
+                    className="w-full min-w-0 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300"
+                  />
+                </div>
 
                 <Button
                   onClick={handleCopyLink}
