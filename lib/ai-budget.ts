@@ -1,4 +1,5 @@
-import { get_encoding } from "tiktoken";
+
+import { getEncoding } from "js-tiktoken";
 
 const MAX_INPUT_TOKENS = 25_000;
 const MAX_OUTPUT_TOKENS = 1_200;
@@ -9,7 +10,7 @@ const OUTPUT_PRICE_PER_MILLION = 4.5;
 const SAFETY_MULTIPLIER = 2;
 
 // Approximate token counting using o200k_base.
-const encoding = get_encoding("o200k_base");
+const encoding = getEncoding("o200k_base");
 
 const estimatedMaximumCost =
   (
