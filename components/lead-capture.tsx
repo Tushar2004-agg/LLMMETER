@@ -1,11 +1,10 @@
+"use client"
 
-"use client";
+import { useState } from "react"
 
-import { useState } from "react";
-
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 import {
   Card,
@@ -13,41 +12,39 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/ui/card"
 
 type LeadCaptureProps = {
-  monthlySavings: number;
-  currentMonthlyCost: number;
-};
+  monthlySavings: number
+  currentMonthlyCost: number
+}
 
 function getSpendBand(cost: number): string {
-  if (cost < 1000) return "Under $1,000";
-  if (cost < 5000) return "$1,000 - $5,000";
-  if (cost < 10000) return "$5,000 - $10,000";
-  if (cost < 50000) return "$10,000 - $50,000";
-  return "$50,000+";
+  if (cost < 1000) return "Under $1,000"
+  if (cost < 5000) return "$1,000 - $5,000"
+  if (cost < 10000) return "$5,000 - $10,000"
+  if (cost < 50000) return "$10,000 - $50,000"
+  return "$50,000+"
 }
 
 export default function LeadCapture({
   monthlySavings,
   currentMonthlyCost,
 }: LeadCaptureProps) {
-  const [email, setEmail] = useState("");
-  const [companyName, setCompanyName] = useState("");
-  const [role, setRole] = useState("");
+  const [email, setEmail] = useState("")
+  const [companyName, setCompanyName] = useState("")
+  const [role, setRole] = useState("")
 
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState("")
+  const [success, setSuccess] = useState(false)
 
-  async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>,
-  ) {
-    event.preventDefault();
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
 
-    setLoading(true);
-    setMessage("");
-    setSuccess(false);
+    setLoading(true)
+    setMessage("")
+    setSuccess(false)
 
     try {
       const response = await fetch("/api/leads", {
@@ -61,41 +58,39 @@ export default function LeadCapture({
           role,
           monthlySpendBand: getSpendBand(currentMonthlyCost),
         }),
-      });
+      })
 
-      const data = await response.json();
+      const data = await response.json()
 
       if (!response.ok || !data.success) {
-        throw new Error(
-          data.error || "Unable to submit your details.",
-        );
+        throw new Error(data.error || "Unable to submit your details.")
       }
 
-      setSuccess(true);
+      setSuccess(true)
       setMessage(
         data.emailSent
           ? "Thanks! Your details are saved and a confirmation email has been sent."
-          : "Thanks! Your details are saved. Email confirmation could not be sent right now.",
-      );
+          : "Thanks! Your details are saved. Email confirmation could not be sent right now."
+      )
 
-      setEmail("");
-      setCompanyName("");
-      setRole("");
+      setEmail("")
+      setCompanyName("")
+      setRole("")
     } catch (error) {
-      setSuccess(false);
+      setSuccess(false)
 
       setMessage(
         error instanceof Error
           ? error.message
-          : "Something went wrong. Please try again.",
-      );
+          : "Something went wrong. Please try again."
+      )
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
-  if (monthlySavings <= 1000) {
-    return null;
+  if (monthlySavings <= 0) {
+    return null
   }
 
   return (
@@ -114,9 +109,8 @@ export default function LeadCapture({
         </CardTitle>
 
         <CardDescription className="text-slate-400">
-          Your workload shows significant optimization potential.
-          Talk to our team to explore how Meterline can help you
-          achieve these savings.
+          Your workload shows significant optimization potential. Talk to our
+          team to explore how Meterline can help you achieve these savings.
         </CardDescription>
       </CardHeader>
 
@@ -147,9 +141,7 @@ export default function LeadCapture({
               autoComplete="organization"
               placeholder="Your company"
               value={companyName}
-              onChange={(event) =>
-                setCompanyName(event.target.value)
-              }
+              onChange={(event) => setCompanyName(event.target.value)}
               maxLength={150}
             />
           </div>
@@ -173,9 +165,7 @@ export default function LeadCapture({
             disabled={loading}
             className="w-full bg-cyan-400 font-semibold text-slate-950 hover:bg-cyan-300"
           >
-            {loading
-              ? "Submitting..."
-              : "Request a Meterline consultation"}
+            {loading ? "Submitting..." : "Request a Meterline consultation"}
           </Button>
 
           {message && (
@@ -191,10 +181,10 @@ export default function LeadCapture({
         </form>
 
         <p className="mt-4 text-xs text-slate-500">
-          Your information will only be used to respond to your
-          consultation request.
+          Your information will only be used to respond to your consultation
+          request.
         </p>
       </CardContent>
     </Card>
-  );
+  )
 }
