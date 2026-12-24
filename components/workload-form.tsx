@@ -17,11 +17,25 @@ import {
 
 import OptimizationResults from "@/components/optimization-results";
 
-import { workloadSchema } from "@/lib/validations/workload";
-import { calculateOptimization } from "@/lib/pricing/calculate-cost";
+import {
+  modelPricingCatalog,
+} from "@/lib/pricing/catalog";
 
-import type { OptimizationResult } from "@/lib/pricing/calculate-cost";
-import type { Workload } from "@/lib/validations/workload";
+import {
+  calculateOptimization,
+} from "@/lib/pricing/calculate-cost";
+
+import type {
+  OptimizationResult,
+} from "@/lib/pricing/calculate-cost";
+
+import type {
+  Workload,
+} from "@/lib/validations/workload";
+
+import {
+  workloadSchema,
+} from "@/lib/validations/workload";
 
 const providers = [
   "OpenAI",
@@ -32,37 +46,21 @@ const providers = [
   "Hosted Open Weight",
 ];
 
-const models: Record<string, string[]> = {
-  OpenAI: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6-luna"],
-  Anthropic: [
-    "claude-opus-5-5",
-    "claude-sonnet-5-5",
-    "claude-haiku-5-5",
-  ],
-  "Google Gemini": [
-    "gemini-2.5-pro",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
-  ],
-  Mistral: [
-    "mistral-large-4",
-    "mistral-small-4",
-    "ministral-3-3b",
-  ],
-  DeepSeek: ["deepseek-v4-pro", "deepseek-flash"],
-  "Hosted Open Weight": [
-    "zai-org/GLM-5.3",
-    "ricursive-ai/Ripple-65B-Preview",
-    "zai-org/GLM-5.3-Flash",
-  ],
-};
+const models: Record<string, string[]> = Object.fromEntries(
+  providers.map((provider) => [
+    provider,
+    modelPricingCatalog
+      .filter((model) => model.provider === provider)
+      .map((model) => model.modelId),
+  ]),
+);
 
 const STORAGE_KEY = "llmmeter-workload";
 
 function getSavedFormData() {
   const defaults = {
     provider: "OpenAI",
-    modelId: "gpt-6.3-astra",
+    modelId: models.OpenAI?.[0] ?? "",
     requests: "100000",
     inputTokens: "1000",
     outputTokens: "500",
@@ -87,11 +85,13 @@ function getSavedFormData() {
       ? data.provider
       : defaults.provider;
 
+    const availableModels = models[provider] ?? [];
+
     return {
       provider,
-      modelId: models[provider].includes(data.modelId)
+      modelId: availableModels.includes(data.modelId)
         ? data.modelId
-        : models[provider][0],
+        : availableModels[0] ?? "",
       requests:
         typeof data.requests === "string"
           ? data.requests
@@ -179,12 +179,16 @@ export default function WorkloadForm() {
     batch,
   ]);
 
+  function clearResults() {
+    setResult(null);
+    setSubmittedWorkload(null);
+    setErrors([]);
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    setErrors([]);
-    setResult(null);
-    setSubmittedWorkload(null);
+    clearResults();
 
     const workload = {
       lines: [
@@ -205,7 +209,9 @@ export default function WorkloadForm() {
     const validation = workloadSchema.safeParse(workload);
 
     if (!validation.success) {
-      setErrors(validation.error.issues.map((issue) => issue.message));
+      setErrors(
+        validation.error.issues.map((issue) => issue.message),
+      );
       return;
     }
 
@@ -227,6 +233,8 @@ export default function WorkloadForm() {
       ]);
     }
   }
+
+  const availableModels = models[provider] ?? [];
 
   return (
     <div className="space-y-8">
@@ -252,14 +260,13 @@ export default function WorkloadForm() {
                   id="provider"
                   name="provider"
                   value={provider}
-                  onChange={(e) => {
-                    const selectedProvider = e.target.value;
+                  onChange={(event) => {
+                    const selectedProvider = event.target.value;
+                    const nextModels = models[selectedProvider] ?? [];
 
                     setProvider(selectedProvider);
-                    setModelId(models[selectedProvider][0]);
-                    setResult(null);
-                    setSubmittedWorkload(null);
-                    setErrors([]);
+                    setModelId(nextModels[0] ?? "");
+                    clearResults();
                   }}
                   className="h-10 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-sm"
                 >
@@ -278,15 +285,13 @@ export default function WorkloadForm() {
                   id="modelId"
                   name="modelId"
                   value={modelId}
-                  onChange={(e) => {
-                    setModelId(e.target.value);
-                    setResult(null);
-                    setSubmittedWorkload(null);
-                    setErrors([]);
+                  onChange={(event) => {
+                    setModelId(event.target.value);
+                    clearResults();
                   }}
                   className="h-10 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-sm"
                 >
-                  {models[provider].map((model) => (
+                  {availableModels.map((model) => (
                     <option key={model} value={model}>
                       {model}
                     </option>
@@ -296,7 +301,6 @@ export default function WorkloadForm() {
 
               <div className="space-y-2">
                 <Label htmlFor="requests">Requests per month</Label>
-
                 <Input
                   id="requests"
                   name="requests"
@@ -304,10 +308,9 @@ export default function WorkloadForm() {
                   min="1"
                   max="100000000"
                   value={requests}
-                  onChange={(e) => {
-                    setRequests(e.target.value);
-                    setResult(null);
-                    setSubmittedWorkload(null);
+                  onChange={(event) => {
+                    setRequests(event.target.value);
+                    clearResults();
                   }}
                   required
                 />
@@ -317,7 +320,6 @@ export default function WorkloadForm() {
                 <Label htmlFor="inputTokens">
                   Average input tokens per request
                 </Label>
-
                 <Input
                   id="inputTokens"
                   name="inputTokens"
@@ -325,10 +327,9 @@ export default function WorkloadForm() {
                   min="1"
                   max="10000000"
                   value={inputTokens}
-                  onChange={(e) => {
-                    setInputTokens(e.target.value);
-                    setResult(null);
-                    setSubmittedWorkload(null);
+                  onChange={(event) => {
+                    setInputTokens(event.target.value);
+                    clearResults();
                   }}
                   required
                 />
@@ -338,7 +339,6 @@ export default function WorkloadForm() {
                 <Label htmlFor="outputTokens">
                   Average output tokens per request
                 </Label>
-
                 <Input
                   id="outputTokens"
                   name="outputTokens"
@@ -346,10 +346,9 @@ export default function WorkloadForm() {
                   min="0"
                   max="10000000"
                   value={outputTokens}
-                  onChange={(e) => {
-                    setOutputTokens(e.target.value);
-                    setResult(null);
-                    setSubmittedWorkload(null);
+                  onChange={(event) => {
+                    setOutputTokens(event.target.value);
+                    clearResults();
                   }}
                   required
                 />
@@ -357,15 +356,13 @@ export default function WorkloadForm() {
 
               <div className="space-y-2">
                 <Label htmlFor="taskType">Task type</Label>
-
                 <select
                   id="taskType"
                   name="taskType"
                   value={taskType}
-                  onChange={(e) => {
-                    setTaskType(e.target.value);
-                    setResult(null);
-                    setSubmittedWorkload(null);
+                  onChange={(event) => {
+                    setTaskType(event.target.value);
+                    clearResults();
                   }}
                   className="h-10 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-sm"
                 >
@@ -382,15 +379,13 @@ export default function WorkloadForm() {
 
               <div className="space-y-2">
                 <Label htmlFor="quality">Quality requirement</Label>
-
                 <select
                   id="quality"
                   name="quality"
                   value={quality}
-                  onChange={(e) => {
-                    setQuality(e.target.value);
-                    setResult(null);
-                    setSubmittedWorkload(null);
+                  onChange={(event) => {
+                    setQuality(event.target.value);
+                    clearResults();
                   }}
                   className="h-10 w-full rounded-md border border-slate-700 bg-slate-950 px-3 text-sm"
                 >
@@ -406,7 +401,6 @@ export default function WorkloadForm() {
 
               <div className="space-y-2">
                 <Label htmlFor="caching">Repeated prompt prefix (%)</Label>
-
                 <Input
                   id="caching"
                   name="caching"
@@ -414,10 +408,9 @@ export default function WorkloadForm() {
                   min="0"
                   max="100"
                   value={caching}
-                  onChange={(e) => {
-                    setCaching(e.target.value);
-                    setResult(null);
-                    setSubmittedWorkload(null);
+                  onChange={(event) => {
+                    setCaching(event.target.value);
+                    clearResults();
                   }}
                   required
                 />
@@ -425,7 +418,6 @@ export default function WorkloadForm() {
 
               <div className="space-y-2">
                 <Label htmlFor="batch">Batch eligible requests (%)</Label>
-
                 <Input
                   id="batch"
                   name="batch"
@@ -433,10 +425,9 @@ export default function WorkloadForm() {
                   min="0"
                   max="100"
                   value={batch}
-                  onChange={(e) => {
-                    setBatch(e.target.value);
-                    setResult(null);
-                    setSubmittedWorkload(null);
+                  onChange={(event) => {
+                    setBatch(event.target.value);
+                    clearResults();
                   }}
                   required
                 />

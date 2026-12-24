@@ -10,14 +10,15 @@ export interface ModelPricing {
   outputPricePerMillion: number;
   cachedInputPricePerMillion?: number;
   batchDiscountPercentage?: number;
+  batchDiscountAppliesToCachedTokens?: boolean;
   pricingSource: string;
   lastVerified: string;
 }
 
-const verifiedDate = "2026-12-22";
+const verifiedDate = "2026-12-24";
 
 export const modelPricingCatalog: ModelPricing[] = [
-  // OpenAI — Standard API pricing, short context
+  // OpenAI
   {
     provider: "OpenAI",
     modelId: "gpt-6.3-astra",
@@ -55,7 +56,33 @@ export const modelPricingCatalog: ModelPricing[] = [
     lastVerified: verifiedDate,
   },
 
-  // Anthropic — Claude API
+  // Anthropic
+  {
+    provider: "Anthropic",
+    modelId: "claude-opus-5-6",
+    displayName: "Claude Opus 5.6",
+    tier: "flagship",
+    inputPricePerMillion: 4,
+    outputPricePerMillion: 20,
+    cachedInputPricePerMillion: 0.2,
+    batchDiscountPercentage: 50,
+    batchDiscountAppliesToCachedTokens: true,
+    pricingSource: "https://platform.claude.com/docs/en/models/opus-5-6/overview",
+    lastVerified: verifiedDate,
+  },
+  {
+    provider: "Anthropic",
+    modelId: "claude-sonnet-5-6",
+    displayName: "Claude Sonnet 5.6",
+    tier: "mid",
+    inputPricePerMillion: 2,
+    outputPricePerMillion: 10,
+    cachedInputPricePerMillion: 0.1,
+    batchDiscountPercentage: 50,
+    batchDiscountAppliesToCachedTokens: true,
+    pricingSource: "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
+    lastVerified: verifiedDate,
+  },
   {
     provider: "Anthropic",
     modelId: "claude-opus-5-5",
@@ -65,6 +92,7 @@ export const modelPricingCatalog: ModelPricing[] = [
     outputPricePerMillion: 20,
     cachedInputPricePerMillion: 0.2,
     batchDiscountPercentage: 50,
+    batchDiscountAppliesToCachedTokens: true,
     pricingSource: "https://platform.claude.com/docs/en/about-claude/pricing",
     lastVerified: verifiedDate,
   },
@@ -77,6 +105,7 @@ export const modelPricingCatalog: ModelPricing[] = [
     outputPricePerMillion: 10,
     cachedInputPricePerMillion: 0.1,
     batchDiscountPercentage: 50,
+    batchDiscountAppliesToCachedTokens: true,
     pricingSource: "https://platform.claude.com/docs/en/about-claude/pricing",
     lastVerified: verifiedDate,
   },
@@ -89,45 +118,49 @@ export const modelPricingCatalog: ModelPricing[] = [
     outputPricePerMillion: 0.5,
     cachedInputPricePerMillion: 0.01,
     batchDiscountPercentage: 50,
+    batchDiscountAppliesToCachedTokens: true,
     pricingSource: "https://platform.claude.com/docs/en/about-claude/pricing",
     lastVerified: verifiedDate,
   },
 
-  // Google Gemini — Vertex AI, standard pricing up to 200K input tokens
+  // Google Gemini
   {
     provider: "Google Gemini",
-    modelId: "gemini-2.5-pro",
-    displayName: "Gemini 2.5 Pro",
+    modelId: "gemini-3.1-pro-preview",
+    displayName: "Gemini 3.1 Pro Preview",
     tier: "flagship",
-    inputPricePerMillion: 1.25,
-    outputPricePerMillion: 10,
-    cachedInputPricePerMillion: 0.125,
+    inputPricePerMillion: 2,
+    outputPricePerMillion: 12,
+    cachedInputPricePerMillion: 0.2,
     batchDiscountPercentage: 50,
-    pricingSource: "https://cloud.google.com/model-garden/pricing",
+    batchDiscountAppliesToCachedTokens: true,
+    pricingSource: "https://ai.google.dev/gemini-api/docs/pricing",
     lastVerified: verifiedDate,
   },
   {
     provider: "Google Gemini",
-    modelId: "gemini-2.5-flash",
-    displayName: "Gemini 2.5 Flash",
+    modelId: "gemini-3.8-flash",
+    displayName: "Gemini 3.8 Flash",
     tier: "mid",
+    inputPricePerMillion: 0.75,
+    outputPricePerMillion: 3.75,
+    cachedInputPricePerMillion: 0.075,
+    batchDiscountPercentage: 50,
+    batchDiscountAppliesToCachedTokens: true,
+    pricingSource: "https://ai.google.dev/gemini-api/docs/pricing",
+    lastVerified: verifiedDate,
+  },
+  {
+    provider: "Google Gemini",
+    modelId: "gemini-3.5-flash-lite",
+    displayName: "Gemini 3.5 Flash-Lite",
+    tier: "small",
     inputPricePerMillion: 0.3,
     outputPricePerMillion: 2.5,
     cachedInputPricePerMillion: 0.03,
     batchDiscountPercentage: 50,
-    pricingSource: "https://cloud.google.com/model-garden/pricing",
-    lastVerified: verifiedDate,
-  },
-  {
-    provider: "Google Gemini",
-    modelId: "gemini-2.5-flash-lite",
-    displayName: "Gemini 2.5 Flash Lite",
-    tier: "small",
-    inputPricePerMillion: 0.1,
-    outputPricePerMillion: 0.4,
-    cachedInputPricePerMillion: 0.01,
-    batchDiscountPercentage: 50,
-    pricingSource: "https://cloud.google.com/model-garden/pricing",
+    batchDiscountAppliesToCachedTokens: true,
+    pricingSource: "https://ai.google.dev/gemini-api/docs/pricing",
     lastVerified: verifiedDate,
   },
 
@@ -150,6 +183,7 @@ export const modelPricingCatalog: ModelPricing[] = [
     tier: "mid",
     inputPricePerMillion: 0.15,
     outputPricePerMillion: 0.6,
+    cachedInputPricePerMillion: 0.015,
     pricingSource: "https://docs.mistral.ai/inference/pricing",
     lastVerified: verifiedDate,
   },
@@ -160,11 +194,12 @@ export const modelPricingCatalog: ModelPricing[] = [
     tier: "small",
     inputPricePerMillion: 0.1,
     outputPricePerMillion: 0.1,
+    cachedInputPricePerMillion: 0.01,
     pricingSource: "https://docs.mistral.ai/inference/pricing",
     lastVerified: verifiedDate,
   },
 
-  // DeepSeek — Peak-hour pricing
+  // DeepSeek — peak-hour rates
   {
     provider: "DeepSeek",
     modelId: "deepseek-v4-pro",
@@ -197,7 +232,7 @@ export const modelPricingCatalog: ModelPricing[] = [
     inputPricePerMillion: 1.26,
     outputPricePerMillion: 3.96,
     cachedInputPricePerMillion: 0.234,
-    pricingSource: "https://docs.together.ai/docs/serverless/models",
+    pricingSource: "https://www.together.ai/pricing",
     lastVerified: verifiedDate,
   },
   {
@@ -208,7 +243,7 @@ export const modelPricingCatalog: ModelPricing[] = [
     inputPricePerMillion: 0.2,
     outputPricePerMillion: 0.6,
     cachedInputPricePerMillion: 0.02,
-    pricingSource: "https://docs.together.ai/docs/serverless/models",
+    pricingSource: "https://www.together.ai/pricing",
     lastVerified: verifiedDate,
   },
   {
@@ -219,7 +254,7 @@ export const modelPricingCatalog: ModelPricing[] = [
     inputPricePerMillion: 0.15,
     outputPricePerMillion: 0.5,
     cachedInputPricePerMillion: 0.03,
-    pricingSource: "https://docs.together.ai/docs/serverless/models",
+    pricingSource: "https://www.together.ai/pricing",
     lastVerified: verifiedDate,
   },
 ];

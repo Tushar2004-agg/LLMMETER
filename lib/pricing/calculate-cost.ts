@@ -58,6 +58,11 @@ export type OptimizationResult = {
   assumptions: string[];
 };
 
+type CalculationOptions = {
+  applyCaching: boolean;
+  applyBatch: boolean;
+};
+
 function roundCost(value: number): number {
   return (
     Math.round((value + Number.EPSILON) * 1_000_000) /
@@ -87,10 +92,7 @@ function getModelPricing(
 function calculateRawCost(
   line: WorkloadLine,
   pricing: ModelPricing,
-  options: {
-    applyCaching: boolean;
-    applyBatch: boolean;
-  },
+  options: CalculationOptions,
 ): number {
   const totalInputTokens =
     line.requestsPerMonth * line.inputTokens;
@@ -112,17 +114,17 @@ function calculateRawCost(
   const uncachedInputTokens =
     totalInputTokens - cachedInputTokens;
 
-  // Cached tokens do not receive an additional batch discount.
-  const batchDiscount =
-    pricing.batchDiscountPercentage ?? 0;
-
-  const effectiveBatchDiscount = options.applyBatch
-    ? batchDiscount / 100
-    : 0;
-
   const cachedInputPrice =
     pricing.cachedInputPricePerMillion ??
     pricing.inputPricePerMillion;
+
+  const batchDiscount =
+    (pricing.batchDiscountPercentage ?? 0) / 100;
+
+  const cachedBatchDiscount =
+    pricing.batchDiscountAppliesToCachedTokens
+      ? batchDiscount
+      : 0;
 
   const normalInputCost =
     (uncachedInputTokens / MILLION) *
@@ -135,7 +137,12 @@ function calculateRawCost(
   const batchInputSavings =
     normalInputCost *
     batchPercentage *
-    effectiveBatchDiscount;
+    batchDiscount;
+
+  const cachedBatchSavings =
+    cachedInputCost *
+    batchPercentage *
+    cachedBatchDiscount;
 
   const normalOutputCost =
     (totalOutputTokens / MILLION) *
@@ -144,12 +151,13 @@ function calculateRawCost(
   const batchOutputSavings =
     normalOutputCost *
     batchPercentage *
-    effectiveBatchDiscount;
+    batchDiscount;
 
   return (
     normalInputCost -
     batchInputSavings +
-    cachedInputCost +
+    cachedInputCost -
+    cachedBatchSavings +
     normalOutputCost -
     batchOutputSavings
   );
@@ -231,8 +239,6 @@ function findCheaperModel(
     : currentPricing;
 }
 
-// Returns the three cheapest quality-compatible models
-// using the same optimization assumptions for every model.
 function getTopModelRecommendations(
   line: WorkloadLine,
 ): ModelRecommendation[] {
@@ -306,7 +312,6 @@ function calculateLineCost(
     line.modelId,
   );
 
-  // Stage 1: Current cost without optimization.
   const currentCost = calculateRawCost(
     line,
     currentPricing,
@@ -316,7 +321,6 @@ function calculateLineCost(
     },
   );
 
-  // Stage 2: Prompt caching.
   const cachingCost = calculateRawCost(
     line,
     currentPricing,
@@ -326,7 +330,6 @@ function calculateLineCost(
     },
   );
 
-  // Stage 3: Batch processing.
   const batchCost = calculateRawCost(
     line,
     currentPricing,
@@ -336,7 +339,6 @@ function calculateLineCost(
     },
   );
 
-  // Stage 4: Quality-compatible model downgrade.
   const recommendedPricing = findCheaperModel(
     line,
     currentPricing,
@@ -351,7 +353,6 @@ function calculateLineCost(
     },
   );
 
-  // Stage 5: Assumed Meterline capacity discount.
   const finalCost =
     modelOptimizedCost *
     (1 - METERLINE_DISCOUNT / 100);
@@ -366,7 +367,7 @@ function calculateLineCost(
 
   if (batchCost < cachingCost) {
     reasons.push(
-      `Batch processing applies a ${currentPricing.batchDiscountPercentage ?? 0}% discount to eligible uncached usage.`,
+      `Batch processing applies a ${currentPricing.batchDiscountPercentage ?? 0}% discount to eligible usage.`,
     );
   }
 
@@ -448,8 +449,6 @@ export function calculateOptimization(
         )
       : 0;
 
-  // Recommendations are shown only for a single workload line
-  // to avoid mixing different workload types.
   const recommendations =
     lines.length === 1
       ? getTopModelRecommendations(workload.lines[0]!)
@@ -466,12 +465,12 @@ export function calculateOptimization(
     assumptions: [
       "Pricing is calculated using the locally maintained model pricing catalog.",
       "Caching applies only to the repeated-prefix percentage of input tokens.",
-      "Batch discounts apply only to eligible uncached input tokens and eligible output tokens.",
-      "Caching and batch discounts are not stacked on the same input tokens.",
+      "Cache-write costs and cache-hit probability are not separately modeled.",
+      "Batch discounts apply to eligible input and output tokens.",
+      "Cached-token batch discount stacking is controlled by provider-specific catalog settings.",
       "Model downgrades are restricted to lower tiers from the same provider.",
-      "Model recommendations are limited to the same provider and use estimated model tiers.",
       "Model tiers are estimates, not guarantees of equivalent task quality.",
-      "Model recommendations compare costs using the same caching, batch, and committed-capacity assumptions.",
+      "Model recommendations use the same caching, batch, and committed-capacity assumptions.",
       "Meterline committed capacity uses an assumed 20% discount, not a confirmed commercial quote.",
       "All costs are estimates in USD and exclude taxes and other provider fees.",
     ],
